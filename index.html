@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ใครแอบรู้</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@500;600&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e4d44;--felt2:#0b3f38;--ink:#f4f1e8;--soft:#bfd8d1;--card:#fffaf0;--cardink:#1d2a28;--coral:#ff6b4a;--sun:#ffd23f;--line:rgba(255,255,255,.16)}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%;margin:0}
+body{background:radial-gradient(120% 80% at 50% 0%,#14635a 0%,var(--bg) 55%,var(--felt2) 100%) fixed;color:var(--ink);font:17px/1.55 Sarabun,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+.wrap{max-width:1180px;margin:0 auto;padding-block:clamp(18px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1,h2,.disp{font-family:Mitr,Sarabun,sans-serif;font-weight:600;letter-spacing:-.01em;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}
+h2{font-size:22px;margin-bottom:10px}
+p{margin:0 0 10px}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px;margin-bottom:22px}
+.top p{color:var(--soft);margin:0}
+.grid{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){.grid{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+.panel{background:rgba(0,0,0,.18);border:1px solid var(--line);border-radius:18px;padding:20px}
+.card{background:var(--card);color:var(--cardink);border-radius:22px;padding:22px;box-shadow:0 2px 0 rgba(0,0,0,.25),0 14px 30px rgba(0,0,0,.25)}
+label{display:block;font-weight:600;margin:14px 0 6px}
+.hint{color:var(--soft);font-size:15px}
+.card .hint{color:#56615f}
+input[type=text],select{width:100%;font:16px Sarabun,sans-serif;padding:11px 12px;border-radius:12px;border:1px solid #9fb9b2;background:#fff;color:#1d2a28}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:600 17px Mitr,Sarabun,sans-serif;min-height:48px;padding:0 20px;border-radius:14px;border:0;cursor:pointer;background:#e9e4d6;color:#1d2a28}
+button:disabled{opacity:.45;cursor:default}
+button:active{transform:translateY(1px)}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button.go{background:var(--coral);color:#fff}
+button.sun{background:var(--sun);color:#3a2c00}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.card button.ghost{color:var(--cardink);border-color:#c9c2b0}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{min-height:44px;padding:0 14px;background:#fff;border:1px solid #c9c2b0}
+.seg button[aria-pressed=true]{background:var(--cardink);color:#fff;border-color:var(--cardink)}
+.qr{background:#fff;border-radius:16px;padding:14px;width:min(100%,300px);margin:6px auto 12px}
+.qr img,.qr canvas{width:100%!important;height:auto!important;display:block}
+.url{font-size:13px;overflow-wrap:anywhere;color:#56615f;text-align:center}
+.big{font:600 clamp(52px,8vw,80px)/1 Mitr,sans-serif;font-variant-numeric:tabular-nums}
+.stat{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end}
+.stat span{display:block;color:var(--soft);font-size:15px}
+.timer.low{color:var(--coral)}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-top:6px}
+.people div{display:flex;align-items:center;justify-content:space-between;gap:6px;background:rgba(255,255,255,.08);border-radius:10px;padding:4px 4px 4px 12px}
+.people span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.people button{min-height:36px;padding:0 10px;font-size:15px;background:transparent;color:var(--soft);border:1px solid var(--line)}
+.msg{margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(0,0,0,.25)}
+.msg.err{background:#5a1f14}
+.flip{perspective:1400px;max-width:400px;margin:0 auto;cursor:pointer}
+.flipin{position:relative;aspect-ratio:5/7;transition:transform .5s;transform-style:preserve-3d}
+.flip.open .flipin{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:24px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;box-shadow:0 16px 34px rgba(0,0,0,.35)}
+.back{background:var(--coral);color:#fff;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.13) 0 12px,transparent 12px 24px)}
+.back .ring{width:56%;aspect-ratio:1;border:6px solid #fff;border-radius:50%;display:grid;place-items:center;font:600 54px Mitr,sans-serif;margin-bottom:18px}
+.front{background:var(--card);color:var(--cardink);transform:rotateY(180deg)}
+.front .role{font:600 clamp(30px,8vw,40px)/1.1 Mitr,sans-serif;margin:8px 0 6px}
+.front .word{font:600 clamp(32px,9vw,48px)/1.1 Mitr,sans-serif;background:var(--sun);border-radius:14px;padding:10px 18px;margin:14px 0;overflow-wrap:anywhere}
+.front.leader .role{color:#d9431f}
+.front.insider .role{color:#8a6400}
+.front p{font-size:16px;max-width:30ch}
+.tag{font:500 15px Mitr,sans-serif;border-radius:99px;padding:4px 14px;background:#ece6d6}
+.center{text-align:center}
+.mt{margin-top:16px}
+.overlay{position:fixed;inset:0;background:rgba(5,30,26,.92);display:flex;flex-direction:column;justify-content:center;padding:24px max(5vw,16px)}
+ol{margin:6px 0 0;padding-left:1.3em}
+li{margin-bottom:6px}
+@media(prefers-reduced-motion:reduce){.flipin{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1>ใครแอบรู้</h1><p id="tagline">เกมทายคำ มีคนหนึ่งแอบรู้คำตอบ</p></div>
+
+  <!-- ผู้จัด: เปิดวง -->
+  <section id="hSetup" hidden>
+    <div class="grid">
+      <div class="card">
+        <h2>เปิดวงใหม่</h2>
+        <p class="hint">เครื่องนี้จะเป็นคนแจกไพ่ เปิดหน้านี้ค้างไว้ตลอดเกม แล้วแชร์จอให้ทุกคนสแกน QR</p>
+        <label>หมวดคำ</label>
+        <div class="seg" id="cat"><button data-v="m" aria-pressed="true">ผสม</button><button data-v="b" aria-pressed="false">พระคัมภีร์</button><button data-v="a" aria-pressed="false">ทั่วไป</button></div>
+        <label for="mins">เวลาถาม-ทายต่อรอบ</label>
+        <select id="mins"><option value="3">3 นาที</option><option value="4">4 นาที</option><option value="5" selected>5 นาที</option><option value="6">6 นาที</option><option value="8">8 นาที</option></select>
+        <label for="hostName">ชื่อของผู้จัด ถ้าจะเล่นด้วย (เว้นว่าง = ไม่เล่น)</label>
+        <input type="text" id="hostName" maxlength="24" autocomplete="off">
+        <div class="row mt"><button class="go" id="open">เปิดวง</button></div>
+      </div>
+      <div class="panel">
+        <h2>วิธีเล่น</h2>
+        <ol>
+          <li>ทุกคนสแกน QR ใส่ชื่อ แล้วรอผู้จัดแจกไพ่</li>
+          <li>แตะไพ่ดูบทบาท มี <b>ผู้นำ</b> 1 คน <b>คนแอบรู้</b> 1 คน ที่เหลือเป็นผู้เล่น ผู้นำกับคนแอบรู้เห็นคำลับ</li>
+          <li>ผู้นำบอกทุกคนว่าตัวเองเป็นผู้นำ คนแอบรู้เงียบไว้</li>
+          <li>ทุกคนถามผู้นำได้แค่คำถามที่ตอบ ใช่ / ไม่ใช่ / ไม่แน่ใจ แล้วทายคำให้ทันเวลา</li>
+          <li>ทายไม่ทัน ทุกคนแพ้ ทายทัน คุยกันแล้วโหวตว่าใครคือคนแอบรู้</li>
+          <li>โหวตถูก ผู้นำกับผู้เล่นชนะ โหวตผิด คนแอบรู้ชนะ</li>
+        </ol>
+        <p class="hint mt">ไพ่ของแต่ละคนถูกเข้ารหัสให้เปิดได้เฉพาะมือถือเครื่องนั้น ใครกดดูไพ่คนอื่นไม่ได้</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ผู้จัด: ระหว่างเกม -->
+  <section id="hTable" hidden>
+    <div class="grid">
+      <div class="card center">
+        <h2>สแกนเพื่อเข้าวง</h2>
+        <div class="qr" id="qr"></div>
+        <div class="url" id="joinUrl"></div>
+        <div class="row mt" style="justify-content:center"><button class="ghost" id="copy">คัดลอกลิงก์</button></div>
+        <p class="hint" id="copied"></p>
+      </div>
+      <div class="panel">
+        <div class="stat">
+          <div><span>รอบที่</span><div class="big" id="hRound">–</div></div>
+          <div><span>เวลา</span><div class="big timer" id="clock">5:00</div></div>
+        </div>
+        <div class="row mt">
+          <button class="go" id="deal">แจกไพ่รอบแรก</button>
+          <button class="ghost" id="tStart" disabled>เริ่มจับเวลา</button>
+          <button class="ghost" id="tReset" disabled>ตั้งเวลาใหม่</button>
+        </div>
+        <div class="row mt">
+          <button class="sun" id="reveal" disabled>เฉลยรอบนี้</button>
+          <button class="ghost" id="myCard" hidden>ดูไพ่ของฉัน</button>
+        </div>
+        <div class="msg" id="hMsg" hidden></div>
+        <h2 class="mt">ในวง <span id="count" class="hint"></span></h2>
+        <div class="people" id="people"></div>
+        <p class="hint">ชื่อซ้ำหรือคนที่ออกไปแล้ว กด "เอาออก" ก่อนแจกรอบถัดไป</p>
+        <div class="row mt"><button class="ghost" id="close">ปิดวงนี้ เปิดวงใหม่</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ผู้เล่น -->
+  <section id="pJoin" hidden>
+    <div class="card" style="max-width:480px;margin:0 auto">
+      <h2>เข้าวง</h2>
+      <label for="pName">ชื่อเล่นของคุณ</label>
+      <input type="text" id="pName" maxlength="24" autocomplete="off">
+      <div class="row mt"><button class="go" id="join">เข้าวง</button></div>
+      <p class="hint mt" id="joinMsg"></p>
+    </div>
+  </section>
+
+  <section id="pHand" hidden>
+    <div class="row" style="justify-content:space-between;margin-bottom:14px">
+      <div><span class="hint">ชื่อ</span> <b class="disp" id="pWho" style="font-size:24px"></b></div>
+      <div><span class="hint">รอบที่</span> <b class="disp" id="pRound" style="font-size:28px">–</b></div>
+    </div>
+    <div id="waiting" class="panel center">
+      <div class="disp" style="font-size:24px">รอผู้จัดแจกไพ่</div>
+      <p class="hint mt" id="waitMsg">เปิดหน้านี้ค้างไว้ ไพ่จะขึ้นเองเมื่อผู้จัดแจก</p>
+    </div>
+    <div id="hand" hidden>
+      <div class="flip" id="flip" role="button" tabindex="0" aria-label="แตะเพื่อดูหรือซ่อนบทบาท">
+        <div class="flipin">
+          <div class="face back"><div class="ring" id="backNum">?</div><div class="disp" style="font-size:22px">แตะเพื่อดูบทบาท</div><div style="opacity:.85">อย่าให้คนอื่นเห็นจอ</div></div>
+          <div class="face front" id="front"></div>
+        </div>
+      </div>
+      <div class="msg center" id="result" hidden></div>
+    </div>
+    <div class="row mt" style="justify-content:center"><button class="ghost" id="rejoin">ส่งชื่อเข้าวงอีกครั้ง</button></div>
+    <p class="hint center" id="pMsg"></p>
+  </section>
+</div>
+
+<div class="overlay" id="hostCard" hidden>
+  <div style="width:100%;max-width:400px;margin:0 auto">
+    <div class="flip open"><div class="flipin"><div class="face back"></div><div class="face front" id="hostFront"></div></div></div>
+    <div class="row mt" style="justify-content:center"><button class="go" id="hideMine">ซ่อนไพ่</button></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+/* ===== PROTOCOL (ไม่มี DOM — เทสต์แยกได้) ===== */
+const RELAY = "https://ntfy.sh/";
+const WORDS = {
+  a: ["ร่ม","กระเป๋าเดินทาง","รถไฟฟ้า","ทุเรียน","ส้มตำ","ข้าวเหนียวมะม่วง","แมว","ช้าง","ยีราฟ","เพนกวิน","ไดโนเสาร์","ทะเล","ภูเขา","น้ำตก","ดวงจันทร์","รุ้ง","หิมะ","ฟุตบอล","แบดมินตัน","จักรยาน","เครื่องบิน","เรือดำน้ำ","โรงพยาบาล","ไปรษณีย์","ห้องสมุด","ตลาดน้ำ","สงกรานต์","ลอยกระทง","วันเกิด","งานแต่งงาน","เค้ก","ไอศกรีม","กาแฟ","ชาไข่มุก","ข้าวมันไก่","หม้อหุงข้าว","ตู้เย็น","พัดลม","โทรศัพท์มือถือ","นาฬิกาปลุก","แว่นตา","กรรไกร","ไม้กวาด","หมอน","ผ้าห่ม","เต็นท์","ไฟฉาย","กีตาร์","เปียโน","กล้องถ่ายรูป","หมอฟัน","ตำรวจ","นักบินอวกาศ","ครู","ชาวนา","ซูเปอร์ฮีโร่","ลูกโป่ง","ว่าว","ปากกา","กระดานดำ"],
+  b: ["เรือโนอาห์","รุ้งแห่งพันธสัญญา","อาดัมกับเอวา","สวนเอเดน","ผลไม้ต้องห้าม","งู","หอบาเบล","อับราฮัม","โยเซฟ","เสื้อหลากสี","โมเสส","พุ่มไม้ที่ลุกเป็นไฟ","ทะเลแดง","มานา","พระบัญญัติสิบประการ","กำแพงเมืองเยรีโค","ดาวิด","โกลิอัท","สติ๊กหนังสลิง","แซมสัน","ดาเนียล","ถ้ำสิงโต","โยนาห์","ปลาใหญ่","รางหญ้า","ดาวแห่งเบธเลเฮม","โหราจารย์","คนเลี้ยงแกะ","ห้าขนมปังสองปลา","เดินบนน้ำ","บุตรน้อยหลงหาย","ชาวสะมาเรียผู้ใจดี","แกะที่หลงหาย","ศักเคียส","ต้นมะเดื่อ","ลาซารัส","อาหารมื้อสุดท้าย","ไม้กางเขน","อุโมงค์ฝังศพ","อีสเตอร์","เปโตร","ไก่ขัน","เปาโล","พระวิญญาณบริสุทธิ์","บัพติศมา","คริสต์มาส","คำอธิษฐานขององค์พระผู้เป็นเจ้า","เกลือและแสงสว่าง","เมล็ดมัสตาร์ด","ผลของพระวิญญาณ"]
+};
+WORDS.m = WORDS.a.concat(WORDS.b);
+const MAX_BODY = 3900; // ข้อความเกิน ~4KB ตัวกลางจะแปลงเป็นไฟล์แนบ
+const te = new TextEncoder(), td = new TextDecoder();
+const b64 = buf => { let s = ""; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s); };
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+function randId(n){ const a = crypto.getRandomValues(new Uint8Array(n)); return Array.from(a, x => "abcdefghijkmnpqrstuvwxyz23456789"[x % 32]).join(""); }
+function randInt(n){ const a = crypto.getRandomValues(new Uint32Array(1)); return a[0] % n; }
+async function newKeys(){
+  const k = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveKey"]);
+  return { priv: await crypto.subtle.exportKey("jwk", k.privateKey), pub: b64(await crypto.subtle.exportKey("raw", k.publicKey)) };
+}
+async function shared(privJwk, pubB64){
+  const priv = await crypto.subtle.importKey("jwk", privJwk, { name: "ECDH", namedCurve: "P-256" }, false, ["deriveKey"]);
+  const pub = await crypto.subtle.importKey("raw", unb64(pubB64), { name: "ECDH", namedCurve: "P-256" }, false, []);
+  return crypto.subtle.deriveKey({ name: "ECDH", public: pub }, priv, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+}
+async function seal(key, obj, ad){
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: te.encode(ad) }, key, te.encode(JSON.stringify(obj)));
+  return { iv: b64(iv), ct: b64(ct) };
+}
+async function open_(key, box, ad){
+  const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(box.iv), additionalData: te.encode(ad) }, key, unb64(box.ct));
+  return JSON.parse(td.decode(pt));
+}
+/** แจกไพ่หนึ่งรอบ: คืนข้อความที่จะส่งขึ้นตัวกลาง + เฉลยที่เก็บไว้ในเครื่องผู้จัด */
+async function makeDeal(game, players, r){
+  const ids = players.map(p => p.id);
+  const li = randInt(ids.length); let ii = randInt(ids.length - 1); if (ii >= li) ii += 1;
+  const list = WORDS[game.cat] || WORDS.m;
+  const unused = list.filter(w => !game.used.includes(w));
+  const pool = unused.length ? unused : list;
+  const word = pool[randInt(pool.length)];
+  const roles = {};
+  for (let i = 0; i < players.length; i++) {
+    const p = players[i];
+    const role = i === li ? "leader" : i === ii ? "insider" : "player";
+    if (!p.pk) continue; // ผู้จัดที่เล่นด้วย ไม่ต้องส่งขึ้นตัวกลาง
+    roles[p.id] = await seal(await shared(game.priv, p.pk), { r, role, w: role === "player" ? null : word }, game.topic + "|" + r + "|" + p.id);
+  }
+  return { msg: { type: "deal", r, hp: game.pub, roles }, secret: { r, word, leader: ids[li], insider: ids[ii] } };
+}
+async function readMyCard(me, topic, deal){
+  const box = deal.roles && deal.roles[me.id];
+  if (!box || typeof deal.hp !== "string") return null;
+  return open_(await shared(me.priv, deal.hp), box, topic + "|" + deal.r + "|" + me.id);
+}
+async function publish(topic, obj){
+  const body = JSON.stringify(obj);
+  if (te.encode(body).length > MAX_BODY) throw new Error("too_big");
+  const res = await fetch(RELAY + topic, { method: "POST", body });
+  if (!res.ok) throw new Error("http_" + res.status);
+}
+function subscribe(topic, onMsg, onState){
+  const es = new EventSource(RELAY + topic + "/sse?since=all");
+  const seen = new Set();
+  es.onopen = () => onState && onState(true);
+  es.onerror = () => onState && onState(false);
+  es.onmessage = ev => {
+    let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+    if (!m || m.event !== "message" || seen.has(m.id)) return;
+    seen.add(m.id);
+    let body; try { body = JSON.parse(m.message); } catch (e) { return; }
+    if (body && typeof body === "object" && typeof body.type === "string") onMsg(body);
+  };
+  return es;
+}
+/* ===== END PROTOCOL ===== */
+
+{
+const $ = id => document.getElementById(id);
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem("wk2-" + k)); } catch (e) { return null; } },
+  set(k, v){ try { localStorage.setItem("wk2-" + k, JSON.stringify(v)); } catch (e) {} }
+};
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+const cleanName = s => String(s || "").replace(/[\u0000-\u001f​-‏‪-‮]/g, "").trim().slice(0, 24);
+const CAT = { a: "ทั่วไป", b: "พระคัมภีร์", m: "ผสม" };
+function show(id){ for (const s of ["hSetup", "hTable", "pJoin", "pHand"]) $(s).hidden = s !== id; }
+function say(el, text, err){ el.textContent = text; el.hidden = !text; el.classList.toggle("err", !!err); }
+function cardHtml(c, word){
+  if (c.role === "leader") return "<span class='tag'>รอบ " + c.r + "</span><div class='role'>คุณคือผู้นำ</div><div class='word'>" + esc(word) + "</div><p>บอกทุกคนว่าคุณเป็นผู้นำ แล้วตอบได้แค่ ใช่ / ไม่ใช่ / ไม่แน่ใจ</p>";
+  if (c.role === "insider") return "<span class='tag'>รอบ " + c.r + "</span><div class='role'>คุณคือคนแอบรู้</div><div class='word'>" + esc(word) + "</div><p>อย่าให้ใครจับได้ ช่วยพาทุกคนไปหาคำนี้แบบเนียน ๆ</p>";
+  return "<span class='tag'>รอบ " + c.r + "</span><div class='role'>คุณคือผู้เล่น</div><p class='mt'>ถามผู้นำด้วยคำถามที่ตอบ ใช่ / ไม่ใช่ ทายคำให้ทันเวลา แล้วช่วยกันจับว่าใครแอบรู้คำตอบ</p>";
+}
+
+/* ---------- ผู้จัด ---------- */
+let game = null, es = null;
+const joined = new Map(); // id -> {id,name,pk}
+let cat = "m";
+$("cat").onclick = e => { const b = e.target.closest("button"); if (!b) return; cat = b.dataset.v; for (const x of $("cat").querySelectorAll("button")) x.setAttribute("aria-pressed", String(x === b)); };
+$("open").onclick = async () => {
+  const keys = await newKeys();
+  const hostName = cleanName($("hostName").value);
+  game = { topic: "wk" + randId(22), priv: keys.priv, pub: keys.pub, cat, mins: Number($("mins").value) || 5, hostName, removed: [], used: [], r: 0, secret: null, hostCard: null };
+  store.set("game", game);
+  startHost();
+};
+function saveGame(){ store.set("game", game); }
+function players(){
+  const list = [...joined.values()].filter(p => !game.removed.includes(p.id));
+  if (game.hostName) list.unshift({ id: "host", name: game.hostName, pk: null });
+  return list;
+}
+function joinUrl(){ return location.origin + location.pathname + "#t=" + game.topic; }
+function startHost(){
+  joined.clear();
+  const url = joinUrl();
+  $("joinUrl").textContent = url;
+  $("qr").innerHTML = "";
+  if (window.QRCode) new QRCode($("qr"), { text: url, width: 600, height: 600, correctLevel: QRCode.CorrectLevel.M });
+  $("tagline").textContent = "หมวด" + CAT[game.cat];
+  $("myCard").hidden = !game.hostName;
+  if (es) es.close();
+  es = subscribe(game.topic, onHostMsg, ok => { if (!ok) say($("hMsg"), "การเชื่อมต่อสะดุด กำลังต่อใหม่เอง", true); else if ($("hMsg").classList.contains("err")) say($("hMsg"), ""); });
+  renderHost(); resetTimer(); show("hTable");
+}
+function onHostMsg(m){
+  if (m.type === "join" && typeof m.id === "string" && /^[a-z0-9]{6,32}$/.test(m.id) && typeof m.pk === "string" && m.pk.length < 200) {
+    joined.set(m.id, { id: m.id, name: cleanName(m.name) || "ไม่มีชื่อ", pk: m.pk });
+    renderHost();
+  }
+}
+function renderHost(){
+  const list = players();
+  $("count").textContent = list.length + " คน";
+  $("people").innerHTML = list.map(p => "<div><span>" + esc(p.name) + (p.id === "host" ? " (ผู้จัด)" : "") + "</span>" + (p.id === "host" ? "" : "<button data-rm='" + esc(p.id) + "'>เอาออก</button>") + "</div>").join("") || "<p class='hint'>ยังไม่มีใครเข้าวง</p>";
+  $("hRound").textContent = game.r || "–";
+  $("deal").textContent = game.r ? "แจกไพ่รอบถัดไป" : "แจกไพ่รอบแรก";
+  $("deal").disabled = list.length < 4;
+  if (list.length < 4) say($("hMsg"), "ต้องมีอย่างน้อย 4 คนถึงจะแจกไพ่ได้");
+  else if (!$("hMsg").classList.contains("err") && $("hMsg").textContent.startsWith("ต้องมี")) say($("hMsg"), "");
+  $("reveal").disabled = !game.secret || game.secret.revealed;
+  $("tStart").disabled = $("tReset").disabled = !game.r;
+}
+$("people").onclick = e => { const b = e.target.closest("button[data-rm]"); if (!b) return; game.removed.push(b.dataset.rm); saveGame(); renderHost(); };
+$("deal").onclick = async () => {
+  const list = players();
+  if (list.length < 4) return;
+  $("deal").disabled = true;
+  const r = game.r + 1;
+  try {
+    const d = await makeDeal(game, list, r);
+    await publish(game.topic, d.msg);
+    game.r = r; game.used.push(d.secret.word);
+    game.secret = { ...d.secret, names: Object.fromEntries(list.map(p => [p.id, p.name])), revealed: false };
+    game.hostCard = game.hostName ? { r, role: d.secret.leader === "host" ? "leader" : d.secret.insider === "host" ? "insider" : "player" } : null;
+    saveGame(); resetTimer();
+    say($("hMsg"), "แจกไพ่รอบ " + r + " แล้ว ให้ทุกคนแตะไพ่บนมือถือ");
+  } catch (e) {
+    say($("hMsg"), e.message === "too_big" ? "คนในวงเยอะเกินจะแจกในข้อความเดียว ลองเอาบางคนออก" : "แจกไม่สำเร็จ เช็กอินเทอร์เน็ตแล้วกดใหม่", true);
+  }
+  renderHost();
+};
+$("reveal").onclick = async () => {
+  const s = game.secret; if (!s) return;
+  try {
+    await publish(game.topic, { type: "reveal", r: s.r, w: s.word, leader: s.names[s.leader], insider: s.names[s.insider] });
+    s.revealed = true; saveGame();
+    say($("hMsg"), "เฉลยรอบ " + s.r + ": คำลับคือ \"" + s.word + "\" · ผู้นำ " + s.names[s.leader] + " · คนแอบรู้ " + s.names[s.insider]);
+  } catch (e) { say($("hMsg"), "ส่งเฉลยไม่สำเร็จ ลองกดใหม่", true); }
+  renderHost();
+};
+$("myCard").onclick = () => {
+  if (!game.hostCard) { say($("hMsg"), "ยังไม่ได้แจกไพ่"); return; }
+  $("hostFront").className = "face front " + (game.hostCard.role === "player" ? "" : game.hostCard.role);
+  $("hostFront").innerHTML = cardHtml(game.hostCard, game.secret.word);
+  $("hostCard").hidden = false;
+};
+$("hideMine").onclick = () => { $("hostCard").hidden = true; };
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText(joinUrl()); $("copied").textContent = "คัดลอกแล้ว ส่งในแชทกลุ่มได้เลย"; }
+  catch (e) { $("copied").textContent = "คัดลอกอัตโนมัติไม่ได้ กดค้างที่ลิงก์ด้านบนเพื่อคัดลอกเอง"; }
+};
+$("close").onclick = () => {
+  if ($("close").dataset.armed !== "1") { $("close").dataset.armed = "1"; $("close").textContent = "แน่ใจ? กดอีกครั้ง"; return; }
+  $("close").dataset.armed = ""; $("close").textContent = "ปิดวงนี้ เปิดวงใหม่";
+  if (es) es.close(); stopTimer(); game = null; store.set("game", null); show("hSetup");
+};
+
+let timer = { left: 300, running: false, id: null };
+const fmt = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+function paintClock(){ $("clock").textContent = fmt(timer.left); $("clock").classList.toggle("low", timer.left <= 30); $("tStart").textContent = timer.running ? "หยุดชั่วคราว" : (game && timer.left === game.mins * 60 ? "เริ่มจับเวลา" : "เดินต่อ"); }
+function stopTimer(){ clearInterval(timer.id); timer.running = false; }
+function resetTimer(){ stopTimer(); timer.left = (game ? game.mins : 5) * 60; paintClock(); }
+function beep(){ try { const ac = new (window.AudioContext || window.webkitAudioContext)(); [0, .35, .7].forEach(t => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 880; g.gain.value = .15; o.connect(g); g.connect(ac.destination); o.start(ac.currentTime + t); o.stop(ac.currentTime + t + .2); }); } catch (e) {} }
+$("tStart").onclick = () => {
+  if (timer.running) { stopTimer(); paintClock(); return; }
+  if (timer.left <= 0) timer.left = game.mins * 60;
+  timer.running = true;
+  timer.id = setInterval(() => { timer.left -= 1; if (timer.left <= 0) { timer.left = 0; stopTimer(); beep(); } paintClock(); }, 1000);
+  paintClock();
+};
+$("tReset").onclick = resetTimer;
+
+/* ---------- ผู้เล่น ---------- */
+let me = null, pTopic = null, latest = 0;
+async function startPlayer(topic){
+  pTopic = topic;
+  me = store.get("me-" + topic);
+  if (!me) {
+    const k = await newKeys();
+    me = { id: randId(16), priv: k.priv, pk: k.pub, name: "", sent: false };
+    store.set("me-" + topic, me);
+  }
+  if (!me.sent) { $("pName").value = me.name || ""; show("pJoin"); return; }
+  enterHand();
+}
+$("join").onclick = async () => {
+  const name = cleanName($("pName").value);
+  if (!name) { $("joinMsg").textContent = "ใส่ชื่อก่อน"; return; }
+  $("join").disabled = true; $("joinMsg").textContent = "กำลังเข้าวง...";
+  try {
+    await publish(pTopic, { type: "join", id: me.id, name, pk: me.pk });
+    me.name = name; me.sent = true; store.set("me-" + pTopic, me);
+    enterHand();
+  } catch (e) { $("joinMsg").textContent = "เข้าวงไม่สำเร็จ เช็กอินเทอร์เน็ตแล้วลองใหม่"; }
+  $("join").disabled = false;
+};
+$("rejoin").onclick = async () => {
+  try { await publish(pTopic, { type: "join", id: me.id, name: me.name, pk: me.pk }); $("pMsg").textContent = "ส่งชื่อแล้ว"; }
+  catch (e) { $("pMsg").textContent = "ส่งไม่สำเร็จ ลองใหม่"; }
+};
+function enterHand(){
+  $("pWho").textContent = me.name;
+  show("pHand");
+  if (es) es.close();
+  es = subscribe(pTopic, onPlayerMsg, ok => { $("pMsg").textContent = ok ? "" : "การเชื่อมต่อสะดุด กำลังต่อใหม่เอง"; });
+}
+async function onPlayerMsg(m){
+  if (m.type === "deal" && Number.isInteger(m.r) && m.r >= latest) {
+    latest = m.r;
+    $("pRound").textContent = m.r;
+    let c = null;
+    try { c = await readMyCard(me, pTopic, m); } catch (e) { c = null; }
+    if (m.r !== latest) return;
+    $("result").hidden = true;
+    if (!c || c.r !== m.r) {
+      $("hand").hidden = true; $("waiting").hidden = false;
+      $("waitMsg").textContent = "รอบ " + m.r + " ไม่มีไพ่ของคุณ บอกผู้จัดให้แจกรอบใหม่หลังคุณเข้าวง";
+      return;
+    }
+    $("waiting").hidden = true; $("hand").hidden = false;
+    $("flip").classList.remove("open");
+    $("backNum").textContent = m.r;
+    $("front").className = "face front " + (c.role === "player" ? "" : c.role);
+    $("front").innerHTML = cardHtml(c, c.w || "");
+  }
+  if (m.type === "reveal" && m.r === latest) {
+    $("result").innerHTML = "<b>เฉลยรอบ " + esc(m.r) + "</b><br>คำลับ: " + esc(m.w) + "<br>ผู้นำ: " + esc(m.leader) + " · คนแอบรู้: <b>" + esc(m.insider) + "</b>";
+    $("result").hidden = false;
+  }
+}
+const toggle = () => $("flip").classList.toggle("open");
+$("flip").onclick = toggle;
+$("flip").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } };
+
+/* ---------- เริ่ม ---------- */
+function route(){
+  const m = /^#t=(wk[a-z0-9]{22})$/.exec(location.hash || "");
+  if (m) { startPlayer(m[1]); return; }
+  game = store.get("game");
+  if (game && game.topic) startHost(); else show("hSetup");
+}
+window.addEventListener("hashchange", () => location.reload());
+route();
+}
+</script>
+</body>
+</html>
